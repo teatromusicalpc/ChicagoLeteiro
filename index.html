@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chicago — O Musical · Programa de Luxo</title>
+<meta name="description" content="Escaneie o código e receba o programa de luxo de Chicago — O Musical · TMPC">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iI2E1MWMyNCIvPjxwYXRoIGQ9Ik0xNiw1TDE4LjYsMTIuNEwyNi41LDEyLjZMMjAuMiwxNy40TDIyLjUsMjQuOUwxNiwyMC40TDkuNSwyNC45TDExLjgsMTcuNEw1LjUsMTIuNkwxMy40LDEyLjRaIiBmaWxsPSIjZmZmZmZmIi8+PC9zdmc+">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Cinzel:wght@400;500;600&family=Limelight&display=swap" rel="stylesheet">
+<style>
+  /* ===================================================================
+     Chicago — O Musical · Telão em loop (saguão / TV)
+     Linguagem visual herdada do flipbook: art déco · preto/vermelho/dourado.
+     Regra de ouro: o QR nunca é tocado — nada de filtro, tint, blur ou
+     escala fracionária sobre ele. Toda a festa acontece em volta.
+     =================================================================== */
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  :root{
+    --red:       #a51c24;
+    --red-bright:#c5181e;
+    --gold:      #d4af37;
+    --gold-soft: #b8934a;
+    --ink:       #f0ead8;
+
+    --drape-w: 6.5vw;          /* largura da cortina em repouso, nas laterais */
+    --valance-h: 7.5vh;        /* bambolina no topo */
+
+    /* Unidade tipográfica: acompanha o menor lado do quadro 16:9.
+       Calibrada para leitura à distância — numa TV 1080p dá ~26px, e a
+       chamada sobe a ~115px de altura. Tudo o mais é em rem. */
+    font-size: clamp(14px, min(1.35vw, 2.4vh), 54px);
+  }
+
+  html,body{ width:100%; height:100%; overflow:hidden; }
+  body{
+    position:fixed; inset:0; cursor:none;              /* é um telão: sem ponteiro */
+    color:var(--ink); -webkit-font-smoothing:antialiased;
+    font-family:'Playfair Display', Georgia, serif;
+    background:
+      radial-gradient(88% 46% at 50% -10%, rgba(238,228,198,.10) 0%, rgba(120,110,80,.05) 42%, transparent 66%),
+      radial-gradient(120% 82% at 50% 120%, #2a0508 0%, #170609 40%, #0b0708 74%, #060506 100%);
+  }
+
+  /* ===================== camadas ===================== */
+  #atmo   { position:fixed; inset:0; z-index:1;  pointer-events:none; }  /* ribalta · névoa · poeira */
+  .hall   { position:fixed; inset:0; z-index:10; overflow:hidden; }      /* o palco */
+  .vignette{ position:fixed; inset:0; z-index:20; pointer-events:none;
+    box-shadow: inset 0 0 130px rgba(0,0,0,.45);
+    background: radial-gradient(140% 112% at 50% 54%, transparent 60%, rgba(5,4,5,.42) 100%); }
+  #front  { position:fixed; inset:0; z-index:30; pointer-events:none; }  /* purpurina (com furo sobre o QR) */
+
+  /* ===================== holofotes (CSS, girando devagar) ===================== */
+  .beam{ position:absolute; top:-14%; width:26vw; height:135vh; z-index:0; pointer-events:none;
+    mix-blend-mode:screen; filter:blur(30px); opacity:.5;
+    clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); transform-origin:50% 0; will-change:transform; }
+  .beam.a{ left:6%;  background:linear-gradient(180deg, rgba(255,228,170,.30), rgba(255,205,120,.06) 55%, transparent 80%);
+    animation: beamSwingA 26s ease-in-out infinite; }
+  .beam.b{ right:4%; background:linear-gradient(180deg, rgba(214,226,255,.22), rgba(150,175,235,.05) 55%, transparent 80%);
+    animation: beamSwingB 34s ease-in-out infinite; }
+  @keyframes beamSwingA{ 0%,100%{ transform:rotate(9deg); }  50%{ transform:rotate(24deg); } }
+  @keyframes beamSwingB{ 0%,100%{ transform:rotate(-8deg); } 50%{ transform:rotate(-22deg); } }
+
+  /* ===================== o palco: textos à esquerda · QR à direita ===================== */
+  .stage{
+    position:relative; z-index:2; height:100%;
+    padding: calc(var(--valance-h) + 2.2rem) calc(var(--drape-w) + 2.4rem) 2.2rem;
+    display:grid; grid-template-columns: 1fr auto; align-items:center;
+    gap: 3.4rem; column-gap: clamp(1.5rem, 4vw, 5rem);
+  }
+
+  /* ---------- coluna esquerda: logo · chamada · selo. Nada mais. ---------- */
+  .playbill{ display:flex; flex-direction:column; align-items:flex-start; gap:1.1rem; max-width:31rem; }
+  .playbill > *{ animation: rise .9s cubic-bezier(.22,.8,.28,1) both; animation-delay: calc(2.55s + var(--i,0) * .12s); }
+  @keyframes rise{ from{ opacity:0; transform:translateY(1rem); } to{ opacity:1; transform:none; } }
+
+  .logo{ width:min(28rem, 100%); display:block; margin:.15rem 0 .1rem -.15rem;
+    filter: drop-shadow(0 .3rem 1.1rem rgba(0,0,0,.7)) drop-shadow(0 0 1.4rem rgba(197,24,30,.32));
+    animation: rise .9s cubic-bezier(.22,.8,.28,1) both, logoFlicker 9s linear 3.6s infinite;
+    animation-delay: calc(2.55s + var(--i,0) * .12s), 3.6s; }
+  @keyframes logoFlicker{
+    0%,100%{ filter: drop-shadow(0 .3rem 1.1rem rgba(0,0,0,.7)) drop-shadow(0 0 1.4rem rgba(197,24,30,.32)); }
+    2%  { opacity:.55; } 3.4%{ opacity:1; }
+    47% { filter: drop-shadow(0 .3rem 1.1rem rgba(0,0,0,.7)) drop-shadow(0 0 2.2rem rgba(197,24,30,.66)); }
+    49% { opacity:.62; } 50.4%{ opacity:1; } 51.6%{ opacity:.82; } 53%{ opacity:1; } }
+
+  /* filete déco com losango — mesmo motivo do flipbook */
+  .rule{ display:flex; align-items:center; gap:.7rem; width:min(24rem, 100%); margin:.35rem 0 .25rem; }
+  .rule::before, .rule::after{ content:''; height:1px; flex:1; }
+  .rule::before{ background:linear-gradient(90deg, transparent, rgba(212,175,55,.72)); }
+  .rule::after { background:linear-gradient(90deg, rgba(212,175,55,.72), transparent); }
+  .rule i{ width:.42rem; height:.42rem; background:var(--red-bright); transform:rotate(45deg); flex:0 0 auto;
+    box-shadow:0 0 .55rem rgba(197,24,30,.9); }
+
+  /* ---------- a chamada: o único texto da tela ----------
+     Pensada para ser lida de longe: corpo grande, peso alto e contraste alto.
+     Nada de fonte fina — a "Luxo" vem do ouro e do brilho, não de hairlines. */
+  .call{ font-weight:400; line-height:1.04; }
+  .call .l1{ display:block; font-family:'Playfair Display', serif; font-weight:700; font-size:3.3rem;
+    color:#fff; text-shadow:0 .12rem .9rem rgba(0,0,0,.8); }
+  .call .l2{ display:block; font-family:'Cinzel', serif; font-weight:500; font-size:1.7rem;
+    letter-spacing:.1em; color:rgba(240,234,216,.92); margin:.5rem 0 .42rem;
+    text-shadow:0 .1rem .6rem rgba(0,0,0,.8); }
+  /* letras de ouro acesas por um refletor vermelho — legibilidade do ouro + aura Chicago */
+  .call .l3{ display:block; font-family:'Limelight', 'Playfair Display', serif; font-size:4.4rem;
+    line-height:1.02; letter-spacing:.045em; text-transform:uppercase;
+    background:linear-gradient(178deg, #fff6da 0%, #e8c86a 34%, #d4af37 58%, #a8801f 100%);
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent; -webkit-text-fill-color:transparent;
+    animation: neon 7.5s ease-in-out 3.6s infinite; will-change:filter;
+    filter: drop-shadow(0 0 1.5rem rgba(197,24,30,.6)) drop-shadow(0 0 3.4rem rgba(197,24,30,.3))
+            drop-shadow(0 .1rem .25rem rgba(0,0,0,.85)); }
+  /* com background-clip:text o text-shadow some — o brilho tem que vir de drop-shadow */
+  @keyframes neon{
+    0%,100%{ filter: drop-shadow(0 0 1.2rem rgba(197,24,30,.45)) drop-shadow(0 0 2.8rem rgba(197,24,30,.22))
+                     drop-shadow(0 .1rem .25rem rgba(0,0,0,.85)); }
+    50%    { filter: drop-shadow(0 0 2.1rem rgba(197,24,30,.9))  drop-shadow(0 0 5rem rgba(197,24,30,.48))
+                     drop-shadow(0 .1rem .25rem rgba(0,0,0,.85)); } }
+
+  .seal{ width:7rem; margin-top:1.5rem; opacity:.75;
+    filter: drop-shadow(0 .2rem .6rem rgba(0,0,0,.6)); }
+
+  /* ---------- coluna direita: só o QR, sob a marquise ---------- */
+  .marquee{ position:relative; display:flex; align-items:center; justify-content:center;
+    animation: rise 1.1s cubic-bezier(.22,.8,.28,1) 2.45s both; }
+
+  .qr-wrap{ position:relative; display:grid; place-items:center; }
+
+  /* leque de raios déco girando atrás do código */
+  .sunburst{ position:absolute; left:50%; top:50%; width:172%; aspect-ratio:1; pointer-events:none;
+    transform:translate(-50%,-50%);
+    background: repeating-conic-gradient(from 0deg,
+      rgba(212,175,55,.15) 0deg 2.1deg, transparent 2.1deg 7.6deg);
+    -webkit-mask: radial-gradient(circle, #000 26%, rgba(0,0,0,.5) 48%, transparent 71%);
+            mask: radial-gradient(circle, #000 26%, rgba(0,0,0,.5) 48%, transparent 71%);
+    animation: sunspin 140s linear infinite; will-change:transform; }
+  @keyframes sunspin{ from{ transform:translate(-50%,-50%) rotate(0); } to{ transform:translate(-50%,-50%) rotate(360deg); } }
+
+  /* halo quente pulsando sob a moldura */
+  .halo{ position:absolute; left:50%; top:50%; width:132%; aspect-ratio:1; pointer-events:none;
+    transform:translate(-50%,-50%);
+    background: radial-gradient(circle, rgba(197,24,30,.24), rgba(160,30,36,.08) 42%, transparent 66%);
+    animation: halo 9s ease-in-out infinite; }
+  @keyframes halo{ 0%,100%{ opacity:.55; transform:translate(-50%,-50%) scale(.94); }
+                   50%    { opacity:1;   transform:translate(-50%,-50%) scale(1.06); } }
+
+  /* a moldura: anel de lâmpadas + filete dourado + placa branca */
+  .frame{ position:relative; width:min(40vw, 68vh); aspect-ratio:1; z-index:2; }
+
+  .bulbs{ position:absolute; inset:0; pointer-events:none; }
+  .bulb{ position:absolute; width:.6rem; height:.6rem; margin:-.3rem 0 0 -.3rem; border-radius:50%;
+    background: radial-gradient(circle at 45% 40%, #fff7df, #f2c94c 52%, rgba(150,100,30,.25) 100%);
+    box-shadow: 0 0 .34rem rgba(255,222,130,.85), 0 0 .95rem rgba(240,190,80,.45);
+    opacity:.42; will-change:opacity,transform;
+    animation: bulbChase 1.6s linear infinite; animation-delay: var(--d, 0s); }
+  @keyframes bulbChase{ 0%{ opacity:1; transform:scale(1.35); } 18%{ opacity:.4; transform:scale(1); }
+                        100%{ opacity:.4; transform:scale(1); } }
+
+  .rim{ position:absolute; inset:5.5%; padding:4.6%;
+    background: linear-gradient(158deg, #241a1c 0%, #130d0f 52%, #1d1417 100%);
+    border:2px solid rgba(212,175,55,.78);
+    box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,.55),
+      inset 0 0 2.2rem rgba(0,0,0,.7),
+      0 1.4rem 3.4rem rgba(0,0,0,.72),
+      0 0 3rem rgba(197,24,30,.18); }
+  /* segundo filete, mais fino, por dentro — o "duplo fio" déco */
+  .rim::before{ content:''; position:absolute; inset:2.2%; pointer-events:none;
+    border:1px solid rgba(212,175,55,.28); }
+
+  /* cantos em ziguezague (ziggurat déco) */
+  .corner{ position:absolute; width:13%; aspect-ratio:1; pointer-events:none; opacity:.9;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2 14 L14 14 L14 2' fill='none' stroke='%23d4af37' stroke-width='2.4'/%3E%3Cpath d='M2 24 L24 24 L24 2' fill='none' stroke='%23d4af37' stroke-width='1' opacity='.5'/%3E%3Cpolygon points='7.5,7.5 11,4 14.5,7.5 11,11' fill='%23c5181e'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .corner.tl{ left:1.5%;  top:1.5%; }
+  .corner.tr{ right:1.5%; top:1.5%;    transform:scaleX(-1); }
+  .corner.br{ right:1.5%; bottom:1.5%; transform:scale(-1); }
+  .corner.bl{ left:1.5%;  bottom:1.5%; transform:scaleY(-1); }
+
+  /* a placa: branco puro, sem véu nenhum por cima — é o que a câmera precisa ler */
+  .plate{ position:relative; width:100%; height:100%; padding:3%;   /* zona de silêncio extra */
+    background:#fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 .5rem 1.6rem rgba(0,0,0,.45); }
+  /* O PNG tem 1480px (o original de 370px ampliado 4× em nearest, fator inteiro)
+     e desce para ~540px na TV. Em REDUÇÃO, a suavização padrão é o que mantém os
+     módulos limpos — image-rendering:pixelated aqui só traria serrilhado. */
+  .plate img{ width:100%; height:100%; display:block; object-fit:contain; }
+
+  /* ---------- o "razzle dazzle": a cada volta, o letreiro pisca junto ---------- */
+  .frame.dazzle .bulb{ animation: bulbFlash .4s ease-in-out 4; animation-delay:0s !important; }
+  @keyframes bulbFlash{ 0%,100%{ opacity:.3; transform:scale(1); }
+                        50%    { opacity:1;  transform:scale(1.55); } }
+  .frame.dazzle .rim{ animation: rimFlare 1.6s ease-in-out; }
+  @keyframes rimFlare{ 0%,100%{ border-color:rgba(212,175,55,.78); box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,.55), inset 0 0 2.2rem rgba(0,0,0,.7),
+      0 1.4rem 3.4rem rgba(0,0,0,.72), 0 0 3rem rgba(197,24,30,.18); }
+    45%{ border-color:rgba(255,235,170,1); box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,.55), inset 0 0 2.2rem rgba(0,0,0,.7),
+      0 1.4rem 3.4rem rgba(0,0,0,.72), 0 0 5.5rem rgba(255,205,110,.55); } }
+
+  /* ===================== proscênio: cortinas + bambolina ===================== */
+  /* A mesma cortina faz a abertura e depois fica drapeada na lateral. */
+  .drape{ position:fixed; top:0; bottom:0; width:52%; z-index:40; will-change:transform;
+    background:
+      repeating-linear-gradient(90deg, #3b070c 0, #6c1015 2.6%, #9a1a22 5.2%, #6c1015 7.8%, #3b070c 10.4%),
+      linear-gradient(180deg, rgba(0,0,0,.4), transparent 14%, transparent 86%, rgba(0,0,0,.5));
+    box-shadow: inset 0 0 7rem rgba(0,0,0,.6); }
+  .drape::after{ content:''; position:absolute; top:0; bottom:0; width:1.6rem; }
+  .drape.l{ left:0;  animation: openL 2.9s cubic-bezier(.66,0,.28,1) .35s both; }
+  .drape.r{ right:0; animation: openR 2.9s cubic-bezier(.66,0,.28,1) .35s both; }
+  .drape.l::after{ right:0; background:linear-gradient(90deg, transparent, rgba(0,0,0,.55) 55%, rgba(212,175,55,.35)); }
+  .drape.r::after{ left:0;  background:linear-gradient(270deg, transparent, rgba(0,0,0,.55) 55%, rgba(212,175,55,.35)); }
+  @keyframes openL{ from{ transform:translateX(0); } to{ transform:translateX(calc(-100% + var(--drape-w))); } }
+  @keyframes openR{ from{ transform:translateX(0); } to{ transform:translateX(calc( 100% - var(--drape-w))); } }
+
+  .valance{ position:fixed; top:0; left:0; right:0; height:var(--valance-h); z-index:41; pointer-events:none;
+    background:
+      radial-gradient(140% 96% at 50% 0, #9a1a22 0, #6c1015 52%, #3b070c 100%),
+      repeating-linear-gradient(90deg, transparent 0 3.2%, rgba(0,0,0,.26) 4.2%, transparent 5.2% 8.4%);
+    border-bottom:2px solid rgba(212,175,55,.55);
+    box-shadow: 0 .6rem 2rem rgba(0,0,0,.65); }
+  /* franja de bulhão dourada */
+  .valance::after{ content:''; position:absolute; left:0; right:0; bottom:-.62rem; height:.62rem;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16'%3E%3Crect x='1' y='0' width='2' height='14' rx='1' fill='%23d4af37' opacity='.85'/%3E%3Crect x='6' y='0' width='2' height='10.5' rx='1' fill='%23b8934a' opacity='.7'/%3E%3C/svg%3E") 0 0/auto 100% repeat-x;
+    filter: drop-shadow(0 .1rem .2rem rgba(0,0,0,.6)); }
+
+  /* ===================== retrato / celular: empilha, QR embaixo =====================
+     Aqui o gargalo é a ALTURA, não a largura: a base tipográfica precisa ser menor,
+     senão logo + chamada + selo + moldura estouram a tela (o logo corta no topo). */
+  @media (max-aspect-ratio: 1/1){
+    :root{ --drape-w: 4.5vw; --valance-h: 5.5vh; font-size: clamp(11px, min(2.4vw, 1.35vh), 24px); }
+    .stage{ grid-template-columns: 1fr; grid-template-rows: auto auto; align-content:center;
+      justify-items:center; gap:1.6rem; padding: calc(var(--valance-h) + 1.4rem) calc(var(--drape-w) + 1.2rem) 1.4rem; }
+    .playbill{ align-items:center; text-align:center; max-width:100%; gap:.8rem; }
+    .logo{ width:min(21rem, 86%); margin-left:0; }
+    .rule{ margin-left:auto; margin-right:auto; }
+    .call .l1{ font-size:2.6rem; }
+    .call .l2{ font-size:1.35rem; }
+    .call .l3{ font-size:3.4rem; }
+    .seal{ width:5.4rem; margin-top:.8rem; }
+    .frame{ width:min(74vw, 42vh); }
+    .beam{ width:52vw; }
+  }
+
+  /* ===================== respeito a quem pediu menos movimento ===================== */
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation:none !important; transition:none !important; }
+    .drape.l{ transform:translateX(calc(-100% + var(--drape-w))); }
+    .drape.r{ transform:translateX(calc( 100% - var(--drape-w))); }
+    .playbill > *, .marquee{ opacity:1; }
+    .bulb{ opacity:.85; }
+    .call .l3{ filter: drop-shadow(0 0 1.5rem rgba(197,24,30,.6)); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="atmo" aria-hidden="true"></canvas>
+
+<div class="hall">
+  <div class="beam a" aria-hidden="true"></div>
+  <div class="beam b" aria-hidden="true"></div>
+
+  <main class="stage">
+
+    <!-- ============ o cartaz: logo · chamada · selo ============ -->
+    <section class="playbill">
+      <img class="logo" style="--i:0" src="assets/logoChicago.png" alt="Chicago — O Musical" decoding="async">
+
+      <div class="rule" style="--i:1" aria-hidden="true"><i></i></div>
+
+      <h1 class="call" style="--i:2">
+        <span class="l1">Aponte a câmera</span>
+        <span class="l2">para ter acesso ao</span>
+        <span class="l3">Programa de Luxo</span>
+      </h1>
+
+      <img class="seal" style="--i:3" src="assets/logoTMPC.png" alt="TMPC — Teatro Musical Poços de Caldas" decoding="async">
+    </section>
+
+    <!-- ============ o QR sob a marquise ============ -->
+    <section class="marquee">
+      <div class="qr-wrap">
+        <div class="sunburst" aria-hidden="true"></div>
+        <div class="halo" aria-hidden="true"></div>
+
+        <div class="frame" id="frame">
+          <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+          <div class="rim">
+            <div class="plate" id="plate">
+              <img src="assets/QR.png" alt="Código QR para o programa de Chicago — O Musical" decoding="async">
+            </div>
+            <i class="corner tl" aria-hidden="true"></i>
+            <i class="corner tr" aria-hidden="true"></i>
+            <i class="corner br" aria-hidden="true"></i>
+            <i class="corner bl" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="vignette" aria-hidden="true"></div>
+<canvas id="front" aria-hidden="true"></canvas>
+
+<div class="drape l" aria-hidden="true"></div>
+<div class="drape r" aria-hidden="true"></div>
+<div class="valance" aria-hidden="true"></div>
+
+<script>
+/* ===================================================================
+   Atmosfera em Canvas 2D — de propósito sem Three.js.
+   É um telão que roda 24/7: sem CDN de biblioteca, sem tela preta se
+   a rede cair. O visual (ribalta, névoa, purpurina aditiva) é o mesmo
+   do flipbook, só que com 'lighter' no lugar do AdditiveBlending.
+   =================================================================== */
+(() => {
+  'use strict';
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse  = matchMedia('(pointer: coarse)').matches;
+  const DPR     = Math.min(window.devicePixelRatio || 1, 2);
+
+  let W = innerWidth, H = innerHeight;
+
+  /* ---------- lâmpadas da marquise ---------- */
+  const N_BULBS = 52, CHASE = 1.6, WAVES = 3;   // 3 "corredores" de luz dando a volta
+  (function placeBulbs(){
+    const box = document.getElementById('bulbs');
+    let html = '';
+    for (let i = 0; i < N_BULBS; i++){
+      const t = (i / N_BULBS) * 400;             // caminha o perímetro em % (4 arestas × 100)
+      let x, y;
+      if      (t < 100) { x = t;         y = 0; }
+      else if (t < 200) { x = 100;       y = t - 100; }
+      else if (t < 300) { x = 300 - t;   y = 100; }
+      else              { x = 0;         y = 400 - t; }
+      const d = (-(i / N_BULBS) * CHASE * WAVES).toFixed(3);
+      html += `<i class="bulb" style="left:${x}%;top:${y}%;--d:${d}s"></i>`;
+    }
+    box.innerHTML = html;
+  })();
+
+  if (reduced) return;   // daqui para baixo é só movimento
+
+  /* ---------- canvas ---------- */
+  const cA = document.getElementById('atmo'),  gA = cA.getContext('2d');
+  const cF = document.getElementById('front'), gF = cF.getContext('2d');
+
+  function fit(){
+    W = innerWidth; H = innerHeight;
+    for (const [c, g] of [[cA, gA], [cF, gF]]){
+      c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
+      c.style.width = W + 'px'; c.style.height = H + 'px';
+      g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    measureHole(); seedPuffs(); seedFlecks();
+  }
+
+  /* sprite radial macio — o "softTex" do flipbook, em 2D */
+  function sprite(inner, mid, size){
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d'), r = size / 2;
+    const rg = g.createRadialGradient(r, r, 0, r, r, r);
+    rg.addColorStop(0, inner); rg.addColorStop(0.4, mid); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, size, size);
+    return c;
+  }
+  const SPR = {
+    warm:  sprite('rgba(255,226,168,.95)', 'rgba(180,120,40,.34)',  256),  // ribalta âmbar
+    cold:  sprite('rgba(232,236,255,.85)', 'rgba(120,140,190,.30)', 256),  // holofote frio
+    hazeW: sprite('rgba(255,214,150,.42)', 'rgba(150,100,40,.14)',  256),
+    hazeC: sprite('rgba(190,205,235,.30)', 'rgba(90,105,140,.10)',  256),
+    fleck: sprite('rgba(255,255,255,1)',   'rgba(228,224,255,.35)',  64),  // lantejoula
+  };
+
+  function blit(g, spr, x, y, size, alpha){
+    if (alpha <= 0.002) return;
+    g.globalAlpha = alpha;
+    g.drawImage(spr, x - size / 2, y - size / 2, size, size);
+  }
+
+  /* ---------- ribalta + holofotes de fundo ---------- */
+  const glows = [
+    { spr: SPR.warm, x: .14, y: 1.02, s: .95,  a: .42, ph: 0.0, sp: .18 },
+    { spr: SPR.warm, x: .86, y: 1.02, s: .95,  a: .42, ph: 2.1, sp: .21 },
+    { spr: SPR.warm, x: .50, y: 1.07, s: 1.25, a: .22, ph: 1.0, sp: .13 },
+    { spr: SPR.cold, x: .30, y: -.06, s: 1.15, a: .16, ph: 0.6, sp: .10 },
+    { spr: SPR.cold, x: .74, y: -.06, s: 1.05, a: .14, ph: 3.4, sp: .12 },
+  ];
+
+  /* ---------- névoa de palco ---------- */
+  let puffs = [];
+  function seedPuffs(){
+    puffs = [];
+    const nW = coarse ? 4 : 7, nC = coarse ? 2 : 4;
+    for (let i = 0; i < nW; i++) puffs.push({ warm: true,
+      x: Math.random() * W, y: H * (.70 + Math.random() * .36), s: 260 + Math.random() * 320,
+      a: .085, vx: 6 + Math.random() * 11, sway: .2 + Math.random() * .5, ph: Math.random() * 6.283 });
+    for (let i = 0; i < nC; i++) puffs.push({ warm: false,
+      x: Math.random() * W, y: H * (.08 + Math.random() * .44), s: 520 + Math.random() * 340,
+      a: .05,  vx: 3 + Math.random() * 5,  sway: .15 + Math.random() * .4, ph: Math.random() * 6.283 });
+  }
+
+  /* ---------- poeira dourada (fundo) e purpurina (frente) ---------- */
+  function mkFleck(back){
+    return {
+      x: Math.random() * W, y: Math.random() * H,
+      sz:   back ? 1.4 + Math.random() * 3.4 : 4 + Math.random() * 6,
+      fall: (back ? 10 : 24) + Math.random() * (back ? 26 : 42),
+      sway: 6 + Math.random() * 18, freq: .4 + Math.random() * 1.2, ph: Math.random() * 6.283,
+      tw:   2.0 + Math.random() * 4.4,
+      gold: Math.random() < .55,
+    };
+  }
+  let dust = [], seq = [];
+  function seedFlecks(){
+    const nD = coarse ? 90 : 190, nS = coarse ? 16 : 38;
+    dust = Array.from({ length: nD }, () => mkFleck(true));
+    seq  = Array.from({ length: nS }, () => mkFleck(false));
+  }
+
+  function stepFlecks(list, dt, t, g, back){
+    for (const f of list){
+      f.y += f.fall * dt;
+      if (f.y > H + 20){ f.y = -20; f.x = Math.random() * W; }
+      const x = f.x + Math.sin(t * f.freq + f.ph) * f.sway;
+      const tw = .5 + .5 * Math.sin(t * f.tw + f.ph);          // cintilação
+      const a  = (back ? .16 + tw * .5 : .3 + tw * .7);
+      // dourado x prata: sprite é branco, então tinjo com globalCompositeOperation aditivo
+      g.fillStyle = f.gold ? 'rgba(255,219,140,1)' : 'rgba(236,242,255,1)';
+      blit(g, SPR.fleck, x, f.y, f.sz * (back ? 5 : 6), a * (back ? .55 : .85));
+    }
+  }
+
+  /* ---------- razzle dazzle: rajada saindo da moldura ---------- */
+  const sparks = [];
+  function razzle(){
+    if (!hole) return;
+    const r = hole, per = 2 * (r.w + r.h);
+    for (let i = 0; i < 110; i++){
+      let t = Math.random() * per, x, y, nx = 0, ny = 0;
+      if      (t < r.w)          { x = r.x + t;                  y = r.y;                  ny = -1; }
+      else if (t < r.w + r.h)    { x = r.x + r.w;                y = r.y + (t - r.w);      nx =  1; }
+      else if (t < 2*r.w + r.h)  { x = r.x + r.w - (t - r.w - r.h); y = r.y + r.h;         ny =  1; }
+      else                       { x = r.x;                      y = r.y + r.h - (t - 2*r.w - r.h); nx = -1; }
+      const v = 70 + Math.random() * 190;
+      sparks.push({
+        x, y,
+        vx: nx * v + (Math.random() - .5) * 90,
+        vy: ny * v + (Math.random() - .5) * 90 - 30,
+        life: .7 + Math.random() * .9, max: 1.6,
+        sz: 3 + Math.random() * 5,
+        gold: Math.random() < .6,
+      });
+    }
+  }
+  function stepSparks(dt, g){
+    for (let i = sparks.length - 1; i >= 0; i--){
+      const s = sparks[i];
+      s.life -= dt;
+      if (s.life <= 0){ sparks.splice(i, 1); continue; }
+      s.vy += 210 * dt;                    // gravidade
+      s.vx *= (1 - 1.1 * dt); s.vy *= (1 - .35 * dt);
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      const a = Math.min(1, s.life / .55);
+      g.fillStyle = s.gold ? 'rgba(255,219,140,1)' : 'rgba(255,248,232,1)';
+      blit(g, SPR.fleck, s.x, s.y, s.sz * 6, a * .9);
+    }
+  }
+
+  /* o buraco no canvas da frente: nenhuma partícula pisa no código */
+  const frame = document.getElementById('frame');
+  const plate = document.getElementById('plate');
+  let hole = null;
+  function measureHole(){
+    const r = plate.getBoundingClientRect();
+    const pad = 8;
+    hole = { x: r.left - pad, y: r.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 };
+  }
+
+  /* ---------- desenho ---------- */
+  function drawAtmo(dt, t){
+    gA.clearRect(0, 0, W, H);
+    gA.globalCompositeOperation = 'lighter';
+
+    for (const gl of glows){
+      const puls = .78 + .22 * Math.sin(t * gl.sp * 2.4 + gl.ph);
+      blit(gA, gl.spr, gl.x * W, gl.y * H, Math.min(W, H) * gl.s * puls, gl.a * puls);
+    }
+
+    for (const p of puffs){
+      p.x += p.vx * dt;
+      if (p.x - p.s / 2 > W) p.x = -p.s / 2;
+      const y = p.y + Math.sin(t * p.sway + p.ph) * 14;
+      const a = p.a * (.7 + .3 * Math.sin(t * p.sway * .8 + p.ph));
+      blit(gA, p.warm ? SPR.hazeW : SPR.hazeC, p.x, y, p.s, a);
+    }
+
+    stepFlecks(dust, dt, t, gA, true);
+    gA.globalAlpha = 1;
+  }
+
+  function drawFront(dt, t){
+    gF.clearRect(0, 0, W, H);
+    gF.save();
+    if (hole){                                   // recorta o retângulo do QR
+      gF.beginPath();
+      gF.rect(0, 0, W, H);
+      gF.rect(hole.x, hole.y, hole.w, hole.h);
+      gF.clip('evenodd');
+    }
+    gF.globalCompositeOperation = 'lighter';
+    stepFlecks(seq, dt, t, gF, false);
+    stepSparks(dt, gF);
+    gF.globalAlpha = 1;
+    gF.restore();
+  }
+
+  /* ---------- laço ---------- */
+  let last = performance.now(), clock = 0, raf = 0;
+  function tick(now){
+    raf = requestAnimationFrame(tick);
+    const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+    drawAtmo(dt, clock);
+    drawFront(dt, clock);
+  }
+
+  fit();
+  addEventListener('resize', () => { fit(); }, { passive: true });
+  raf = requestAnimationFrame(tick);
+
+  /* o clímax do loop: a cada 20s a marquise pisca junto e solta purpurina */
+  setInterval(() => {
+    frame.classList.add('dazzle');
+    razzle();
+    setTimeout(() => frame.classList.remove('dazzle'), 1650);
+  }, 20000);
+
+  /* ---------- higiene de telão ---------- */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden){ cancelAnimationFrame(raf); raf = 0; }
+    else if (!raf){ last = performance.now(); raf = requestAnimationFrame(tick); keepAwake(); }
+  });
+
+  let lock = null;
+  async function keepAwake(){
+    try { if ('wakeLock' in navigator) lock = await navigator.wakeLock.request('screen'); }
+    catch (_) { /* sem permissão / sem suporte: a TV que se vire */ }
+  }
+  keepAwake();
+})();
+</script>
+</body>
+</html>
